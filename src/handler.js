@@ -88,17 +88,18 @@ const getAllBooksHandler = (request, h) => {
   let filteredBooks = books;
 
   if (name) {
-    filteredBooks = books.filter((book) => book.name.toLowerCase().includes(name.toLowerCase()));
+    const keyword = name.toLowerCase();
+    filteredBooks = filteredBooks.filter((book) => book.name.toLowerCase().includes(keyword));
   }
 
   if (reading) {
-    filteredBooks = books.filter(
+    filteredBooks = filteredBooks.filter(
       (book) => Number(book.reading) === Number(reading),
     );
   }
 
   if (finished) {
-    filteredBooks = books.filter(
+    filteredBooks = filteredBooks.filter(
       (book) => Number(book.finished) === Number(finished),
     );
   }

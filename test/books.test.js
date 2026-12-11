@@ -88,6 +88,15 @@ describe('Bookshelf API', () => {
 
       assert.deepEqual(res.result.data.books.map((book) => book.name), ['Laskar Pelangi']);
     });
+
+    it('combines the name, reading and finished filters', async () => {
+      await addBook(sampleBook({ name: 'Dicoding A', reading: true }));
+      await addBook(sampleBook({ name: 'Dicoding B', reading: false }));
+      await addBook(sampleBook({ name: 'Other', reading: true }));
+      const res = await server.inject('/books?name=dicoding&reading=1');
+
+      assert.deepEqual(res.result.data.books.map((book) => book.name), ['Dicoding A']);
+    });
   });
 
   describe('GET /books/{bookId}', () => {
