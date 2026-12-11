@@ -1,0 +1,144 @@
+const {
+  describe, it, before, beforeEach,
+} = require('node:test');
+const assert = require('node:assert/strict');
+const { createServer } = require('../src/server');
+const books = require('../src/books');
+
+const sampleBook = (overrides = {}) => ({
+  name: 'Laskar Pelangi',
+  year: 2005,
+  author: 'Andrea Hirata',
+  summary: 'Kisah sepuluh anak di Belitung.',
+  publisher: 'Bentang Pustaka',
+  pageCount: 529,
+  readPage: 100,
+  reading: true,
+  ...overrides,
+});
+
+describe('Bookshelf API', () => {
+  let server;
+
+  const addBook = async (payload) => {
+    const res = await server.inject({ method: 'POST', url: '/books', payload });
+    return res.result.data.bookId;
+  };
+
+  before(async () => {
+    server = await createServer();
+  });
+
+  beforeEach(() => {
+    books.length = 0;
+  });
+
+  describe('POST /books', () => {
+    it('adds a book and returns its id', async () => {
+      const res = await server.inject({ method: 'POST', url: '/books', payload: sampleBook() });
+
+      assert.equal(res.statusCode, 201);
+      assert.equal(res.result.status, 'success');
+      assert.equal(typeof res.result.data.bookId, 'string');
+      assert.equal(books.length, 1);
+    });
+
+    it('marks the book finished when every page is read', async () => {
+      const id = await addBook(sampleBook({ readPage: 529 }));
+
+      assert.equal(books.find((book) => book.id === id).finished, true);
+    });
+
+    it('rejects a book without a name', async () => {
+      const res = await server.inject({
+        method: 'POST',
+        url: '/books',
+        payload: sampleBook({ name: undefined }),
+      });
+
+      assert.equal(res.statusCode, 400);
+      assert.equal(res.result.message, 'Gagal menambahkan buku. Mohon isi nama buku');
+    });
+
+    it('rejects readPage greater than pageCount', async () => {
+      const res = await server.inject({
+        method: 'POST',
+        url: '/books',
+        payload: sampleBook({ readPage: 600 }),
+      });
+
+      assert.equal(res.statusCode, 400);
+      assert.equal(books.length, 0);
+    });
+  });
+
+  describe('GET /books', () => {
+    it('lists books with only id, name and publisher', async () => {
+      await addBook(sampleBook());
+      const res = await server.inject('/books');
+
+      assert.equal(res.statusCode, 200);
+      assert.deepEqual(Object.keys(res.result.data.books[0]), ['id', 'name', 'publisher']);
+    });
+
+    it('filters by name, case-insensitively', async () => {
+      await addBook(sampleBook());
+      await addBook(sampleBook({ name: 'Bumi Manusia' }));
+      const res = await server.inject('/books?name=laskar');
+
+      assert.deepEqual(res.result.data.books.map((book) => book.name), ['Laskar Pelangi']);
+    });
+  });
+
+  describe('GET /books/{bookId}', () => {
+    it('returns the full book', async () => {
+      const id = await addBook(sampleBook());
+      const res = await server.inject(`/books/${id}`);
+
+      assert.equal(res.statusCode, 200);
+      assert.equal(res.result.data.book.author, 'Andrea Hirata');
+    });
+
+    it('returns 404 for an unknown id', async () => {
+      const res = await server.inject('/books/missing');
+
+      assert.equal(res.statusCode, 404);
+    });
+  });
+
+  describe('PUT /books/{bookId}', () => {
+    it('updates the book', async () => {
+      const id = await addBook(sampleBook());
+      const res = await server.inject({
+        method: 'PUT',
+        url: `/books/${id}`,
+        payload: sampleBook({ name: 'Sang Pemimpi' }),
+      });
+
+      assert.equal(res.statusCode, 200);
+      assert.equal(books[0].name, 'Sang Pemimpi');
+    });
+
+    it('returns 404 for an unknown id', async () => {
+      const res = await server.inject({ method: 'PUT', url: '/books/missing', payload: sampleBook() });
+
+      assert.equal(res.statusCode, 404);
+    });
+  });
+
+  describe('DELETE /books/{bookId}', () => {
+    it('removes the book', async () => {
+      const id = await addBook(sampleBook());
+      const res = await server.inject({ method: 'DELETE', url: `/books/${id}` });
+
+      assert.equal(res.statusCode, 200);
+      assert.equal(books.length, 0);
+    });
+
+    it('returns 404 for an unknown id', async () => {
+      const res = await server.inject({ method: 'DELETE', url: '/books/missing' });
+
+      assert.equal(res.statusCode, 404);
+    });
+  });
+});
