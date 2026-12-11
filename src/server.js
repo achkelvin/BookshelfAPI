@@ -1,10 +1,10 @@
 const Hapi = require('@hapi/hapi');
 const routes = require('./routes');
 
-const init = async () => {
+const createServer = async () => {
   const server = Hapi.server({
-    port: 9000,
-    host: 'localhost',
+    port: process.env.PORT || 9000,
+    host: process.env.HOST || 'localhost',
     routes: {
       cors: {
         origin: ['*'],
@@ -13,9 +13,19 @@ const init = async () => {
   });
 
   server.route(routes);
+  await server.initialize();
 
+  return server;
+};
+
+const start = async () => {
+  const server = await createServer();
   await server.start();
   console.log(`Server berjalan pada ${server.info.uri}`);
 };
 
-init();
+if (require.main === module) {
+  start();
+}
+
+module.exports = { createServer };
