@@ -11,7 +11,7 @@ const addBookHandler = (request, h) => {
     pageCount,
     readPage,
     reading,
-  } = request.payload;
+  } = request.payload || {};
   const id = nanoid(16);
   const insertedAt = new Date().toISOString();
   const updatedAt = insertedAt;
@@ -152,7 +152,7 @@ const editBookByIdHandler = (request, h) => {
     pageCount,
     readPage,
     reading,
-  } = request.payload;
+  } = request.payload || {};
   const updatedAt = new Date().toISOString();
   const finished = pageCount === readPage;
 

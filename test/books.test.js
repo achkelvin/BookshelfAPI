@@ -70,6 +70,13 @@ describe('Bookshelf API', () => {
       assert.equal(res.statusCode, 400);
       assert.equal(books.length, 0);
     });
+
+    it('rejects a request without a body', async () => {
+      const res = await server.inject({ method: 'POST', url: '/books' });
+
+      assert.equal(res.statusCode, 400);
+      assert.equal(res.result.message, 'Gagal menambahkan buku. Mohon isi nama buku');
+    });
   });
 
   describe('GET /books', () => {
@@ -132,6 +139,14 @@ describe('Bookshelf API', () => {
       const res = await server.inject({ method: 'PUT', url: '/books/missing', payload: sampleBook() });
 
       assert.equal(res.statusCode, 404);
+    });
+
+    it('rejects a request without a body', async () => {
+      const id = await addBook(sampleBook());
+      const res = await server.inject({ method: 'PUT', url: `/books/${id}` });
+
+      assert.equal(res.statusCode, 400);
+      assert.equal(books[0].name, 'Laskar Pelangi');
     });
   });
 
