@@ -1,7 +1,7 @@
 # Bookshelf API
 
 A small REST API for managing a personal bookshelf, built with [Hapi](https://hapi.dev/).
-Books are kept in memory, so data resets whenever the server restarts.
+Books are kept in memory by default, or saved to a JSON file if you set `BOOKS_FILE`.
 
 ## Getting started
 
@@ -11,7 +11,23 @@ npm run start       # http://localhost:9000
 npm run start-dev   # restart on file changes (nodemon)
 ```
 
-`PORT` and `HOST` environment variables override the defaults (`9000`, `localhost`).
+### Environment variables
+
+| Variable     | Default     | Description                                      |
+| ------------ | ----------- | ------------------------------------------------ |
+| `PORT`       | `9000`      | Port to listen on                                |
+| `HOST`       | `localhost` | Host to bind to                                  |
+| `BOOKS_FILE` | not set     | JSON file to save books in; in memory if not set |
+
+### Keeping books between restarts
+
+```bash
+BOOKS_FILE=data/books.json npm run start
+```
+
+The file and its folder are created with the first book, and `data/` is ignored by git.
+If the file does not hold a JSON array, the server refuses to start and leaves it untouched.
+Run only one server per file, because each one keeps its own copy in memory.
 
 ## Scripts
 
@@ -63,5 +79,6 @@ Filters can be combined.
 npm test
 ```
 
-The tests boot the server with `server.inject()`, so no port is opened.
+The tests boot the server with `server.inject()`, so no port is opened. Storage tests write to a
+temporary folder.
 CI runs lint and tests on Node 18, 20 and 22 for every push to `master` and every pull request.
