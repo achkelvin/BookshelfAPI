@@ -1,9 +1,7 @@
-const {
-  describe, it, before, beforeEach,
-} = require('node:test');
+const { describe, it, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const { createServer } = require('../src/server');
-const books = require('../src/books');
+const createBookStore = require('../src/bookStore');
 
 const sampleBook = (overrides = {}) => ({
   name: 'Laskar Pelangi',
@@ -19,18 +17,16 @@ const sampleBook = (overrides = {}) => ({
 
 describe('Bookshelf API', () => {
   let server;
+  let store;
 
   const addBook = async (payload) => {
     const res = await server.inject({ method: 'POST', url: '/books', payload });
     return res.result.data.bookId;
   };
 
-  before(async () => {
-    server = await createServer();
-  });
-
-  beforeEach(() => {
-    books.length = 0;
+  beforeEach(async () => {
+    store = createBookStore();
+    server = await createServer({ store });
   });
 
   describe('POST /books', () => {
@@ -40,13 +36,13 @@ describe('Bookshelf API', () => {
       assert.equal(res.statusCode, 201);
       assert.equal(res.result.status, 'success');
       assert.equal(typeof res.result.data.bookId, 'string');
-      assert.equal(books.length, 1);
+      assert.equal(store.all().length, 1);
     });
 
     it('marks the book finished when every page is read', async () => {
       const id = await addBook(sampleBook({ readPage: 529 }));
 
-      assert.equal(books.find((book) => book.id === id).finished, true);
+      assert.equal(store.find(id).finished, true);
     });
 
     it('rejects a book without a name', async () => {
@@ -68,7 +64,7 @@ describe('Bookshelf API', () => {
       });
 
       assert.equal(res.statusCode, 400);
-      assert.equal(books.length, 0);
+      assert.equal(store.all().length, 0);
     });
 
     it('rejects a request without a body', async () => {
@@ -132,7 +128,7 @@ describe('Bookshelf API', () => {
       });
 
       assert.equal(res.statusCode, 200);
-      assert.equal(books[0].name, 'Sang Pemimpi');
+      assert.equal(store.all()[0].name, 'Sang Pemimpi');
     });
 
     it('returns 404 for an unknown id', async () => {
@@ -146,7 +142,7 @@ describe('Bookshelf API', () => {
       const res = await server.inject({ method: 'PUT', url: `/books/${id}` });
 
       assert.equal(res.statusCode, 400);
-      assert.equal(books[0].name, 'Laskar Pelangi');
+      assert.equal(store.all()[0].name, 'Laskar Pelangi');
     });
   });
 
@@ -156,7 +152,7 @@ describe('Bookshelf API', () => {
       const res = await server.inject({ method: 'DELETE', url: `/books/${id}` });
 
       assert.equal(res.statusCode, 200);
-      assert.equal(books.length, 0);
+      assert.equal(store.all().length, 0);
     });
 
     it('returns 404 for an unknown id', async () => {

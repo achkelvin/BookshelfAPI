@@ -1,7 +1,9 @@
 const Hapi = require('@hapi/hapi');
-const routes = require('./routes');
+const createBookStore = require('./bookStore');
+const createHandlers = require('./handler');
+const createRoutes = require('./routes');
 
-const createServer = async () => {
+const createServer = async ({ store = createBookStore() } = {}) => {
   const server = Hapi.server({
     port: process.env.PORT || 9000,
     host: process.env.HOST || 'localhost',
@@ -12,7 +14,7 @@ const createServer = async () => {
     },
   });
 
-  server.route(routes);
+  server.route(createRoutes(createHandlers(store)));
   await server.initialize();
 
   return server;

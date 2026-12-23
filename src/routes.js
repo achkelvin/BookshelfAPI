@@ -1,16 +1,8 @@
-const {
-  addBookHandler,
-  getAllBooksHandler,
-  getBookByIdHandler,
-  editBookByIdHandler,
-  deleteBookByIdHandler,
-} = require('./handler');
-
-const routes = [
+const createRoutes = (handlers) => [
   {
     method: 'POST',
     path: '/books',
-    handler: addBookHandler,
+    handler: handlers.addBookHandler,
     options: {
       cors: {
         origin: ['*'],
@@ -20,23 +12,23 @@ const routes = [
   {
     method: 'GET',
     path: '/books',
-    handler: getAllBooksHandler,
+    handler: handlers.getAllBooksHandler,
   },
   {
     method: 'GET',
     path: '/books/{bookId}',
-    handler: getBookByIdHandler,
+    handler: handlers.getBookByIdHandler,
   },
   {
     method: 'PUT',
     path: '/books/{bookId}',
-    handler: editBookByIdHandler,
+    handler: handlers.editBookByIdHandler,
   },
   {
     method: 'DELETE',
     path: '/books/{bookId}',
-    handler: deleteBookByIdHandler,
+    handler: handlers.deleteBookByIdHandler,
   },
 ];
 
-module.exports = routes;
+module.exports = createRoutes;
