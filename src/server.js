@@ -21,7 +21,8 @@ const createServer = async ({ store = createBookStore() } = {}) => {
 };
 
 const start = async () => {
-  const server = await createServer();
+  const store = createBookStore({ file: process.env.BOOKS_FILE });
+  const server = await createServer({ store });
   await server.start();
   console.log(`Server berjalan pada ${server.info.uri}`);
 };
