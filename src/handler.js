@@ -23,7 +23,7 @@ const pickBookFields = ({
   pageCount,
   readPage,
   reading,
-  finished: pageCount === readPage,
+  finished: Number.isInteger(pageCount) && pageCount === readPage,
 });
 
 const createHandlers = (store) => {

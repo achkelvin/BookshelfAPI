@@ -45,6 +45,12 @@ describe('Bookshelf API', () => {
       assert.equal(store.find(id).finished, true);
     });
 
+    it('leaves a book without page counts unfinished', async () => {
+      const id = await addBook({ name: 'Bumi Manusia' });
+
+      assert.equal(store.find(id).finished, false);
+    });
+
     it('rejects a book without a name', async () => {
       const res = await server.inject({
         method: 'POST',
