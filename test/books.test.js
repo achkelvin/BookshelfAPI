@@ -62,6 +62,17 @@ describe('Bookshelf API', () => {
       assert.equal(res.result.message, 'Gagal menambahkan buku. Mohon isi nama buku');
     });
 
+    it('rejects a name that is only spaces', async () => {
+      const res = await server.inject({
+        method: 'POST',
+        url: '/books',
+        payload: sampleBook({ name: '   ' }),
+      });
+
+      assert.equal(res.statusCode, 400);
+      assert.equal(res.result.message, 'Gagal menambahkan buku. Mohon isi nama buku');
+    });
+
     it('rejects readPage greater than pageCount', async () => {
       const res = await server.inject({
         method: 'POST',

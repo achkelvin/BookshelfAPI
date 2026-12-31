@@ -3,7 +3,7 @@ const { nanoid } = require('nanoid');
 const fail = (h, code, message) => h.response({ status: 'fail', message }).code(code);
 
 const validateBook = ({ name, pageCount, readPage }, action) => {
-  if (!name || typeof name !== 'string') {
+  if (typeof name !== 'string' || !name.trim()) {
     return `Gagal ${action} buku. Mohon isi nama buku`;
   }
   if (readPage > pageCount) {
