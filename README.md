@@ -62,12 +62,19 @@ Run only one server per file, because each one keeps its own copy in memory.
 }
 ```
 
-`name` is required and `readPage` may not exceed `pageCount`; otherwise the API
-responds with `400`. `finished` is derived as `pageCount === readPage`.
+Only `name` is required. The API responds with `400` and a message when:
+
+- `name` is missing or blank
+- `pageCount` or `readPage` is not a whole number of 0 or more
+- `readPage` is greater than `pageCount`
+- `reading` is not `true` or `false`
+
+`finished` is derived: it is `true` when `readPage` equals `pageCount`, and `false` for a book
+without page counts.
 
 ### Query filters for `GET /books`
 
-Filters can be combined.
+Filters can be combined, but each one may be given only once; a repeated filter gets a `400`.
 
 - `name` — case-insensitive substring match on the book name
 - `reading` — `1` for books being read, `0` for the rest
