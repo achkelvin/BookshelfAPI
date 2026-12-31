@@ -84,6 +84,21 @@ describe('Bookshelf API', () => {
       assert.equal(store.all().length, 0);
     });
 
+    [
+      ['a pageCount sent as text', { pageCount: '529' }, 'pageCount harus berupa bilangan bulat dan tidak boleh negatif'],
+      ['a negative readPage', { readPage: -1 }, 'readPage harus berupa bilangan bulat dan tidak boleh negatif'],
+      ['a fractional readPage', { readPage: 1.5 }, 'readPage harus berupa bilangan bulat dan tidak boleh negatif'],
+      ['a reading flag that is not a boolean', { reading: 'yes' }, 'reading harus berupa true atau false'],
+    ].forEach(([description, overrides, reason]) => {
+      it(`rejects ${description}`, async () => {
+        const res = await server.inject({ method: 'POST', url: '/books', payload: sampleBook(overrides) });
+
+        assert.equal(res.statusCode, 400);
+        assert.equal(res.result.message, `Gagal menambahkan buku. ${reason}`);
+        assert.equal(store.all().length, 0);
+      });
+    });
+
     it('rejects a request without a body', async () => {
       const res = await server.inject({ method: 'POST', url: '/books' });
 
@@ -178,6 +193,18 @@ describe('Bookshelf API', () => {
 
       assert.equal(res.statusCode, 400);
       assert.equal(store.all()[0].name, 'Laskar Pelangi');
+    });
+
+    it('rejects a negative readPage and keeps the stored book', async () => {
+      const id = await addBook(sampleBook());
+      const res = await server.inject({
+        method: 'PUT',
+        url: `/books/${id}`,
+        payload: sampleBook({ readPage: -1 }),
+      });
+
+      assert.equal(res.statusCode, 400);
+      assert.equal(store.find(id).readPage, 100);
     });
   });
 

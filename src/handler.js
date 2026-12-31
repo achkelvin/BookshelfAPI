@@ -2,9 +2,23 @@ const { nanoid } = require('nanoid');
 
 const fail = (h, code, message) => h.response({ status: 'fail', message }).code(code);
 
-const validateBook = ({ name, pageCount, readPage }, action) => {
+const isMissing = (value) => value === undefined || value === null;
+const isPageNumber = (value) => Number.isInteger(value) && value >= 0;
+
+const validateBook = (payload, action) => {
+  const {
+    name, pageCount, readPage, reading,
+  } = payload;
   if (typeof name !== 'string' || !name.trim()) {
     return `Gagal ${action} buku. Mohon isi nama buku`;
+  }
+  const invalidPage = ['pageCount', 'readPage']
+    .find((field) => !isMissing(payload[field]) && !isPageNumber(payload[field]));
+  if (invalidPage) {
+    return `Gagal ${action} buku. ${invalidPage} harus berupa bilangan bulat dan tidak boleh negatif`;
+  }
+  if (!isMissing(reading) && typeof reading !== 'boolean') {
+    return `Gagal ${action} buku. reading harus berupa true atau false`;
   }
   if (readPage > pageCount) {
     return `Gagal ${action} buku. readPage tidak boleh lebih besar dari pageCount`;
