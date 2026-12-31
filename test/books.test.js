@@ -106,6 +106,16 @@ describe('Bookshelf API', () => {
       assert.deepEqual(res.result.data.books.map((book) => book.name), ['No flag']);
     });
 
+    ['name', 'reading', 'finished'].forEach((filter) => {
+      it(`rejects a repeated ${filter} filter`, async () => {
+        await addBook(sampleBook());
+        const res = await server.inject(`/books?${filter}=1&${filter}=0`);
+
+        assert.equal(res.statusCode, 400);
+        assert.equal(res.result.message, `Gagal menampilkan buku. Filter ${filter} hanya boleh diisi sekali`);
+      });
+    });
+
     it('combines the name, reading and finished filters', async () => {
       await addBook(sampleBook({ name: 'Dicoding A', reading: true }));
       await addBook(sampleBook({ name: 'Dicoding B', reading: false }));

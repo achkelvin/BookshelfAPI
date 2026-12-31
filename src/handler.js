@@ -12,6 +12,11 @@ const validateBook = ({ name, pageCount, readPage }, action) => {
   return null;
 };
 
+// Hapi parses a query parameter given more than once into an array.
+const findRepeatedFilter = (filters) => (
+  Object.keys(filters).find((key) => Array.isArray(filters[key]))
+);
+
 const pickBookFields = ({
   name, year, author, summary, publisher, pageCount, readPage, reading,
 }) => ({
@@ -50,8 +55,13 @@ const createHandlers = (store) => {
     }).code(201);
   };
 
-  const getAllBooksHandler = (request) => {
+  const getAllBooksHandler = (request, h) => {
     const { name, reading, finished } = request.query;
+    const repeated = findRepeatedFilter({ name, reading, finished });
+    if (repeated) {
+      return fail(h, 400, `Gagal menampilkan buku. Filter ${repeated} hanya boleh diisi sekali`);
+    }
+
     let filteredBooks = store.all();
 
     if (name) {
