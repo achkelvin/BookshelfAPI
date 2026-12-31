@@ -60,7 +60,9 @@ const createHandlers = (store) => {
     }
 
     if (reading) {
-      filteredBooks = filteredBooks.filter((book) => Number(book.reading) === Number(reading));
+      filteredBooks = filteredBooks.filter(
+        (book) => Number(Boolean(book.reading)) === Number(reading),
+      );
     }
 
     if (finished) {
